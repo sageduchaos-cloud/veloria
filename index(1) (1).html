@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4a1a2e"><title>VELORIA</title><link rel="manifest" href="manifest.json">
+<style>
+:root{--c:#4a1a2e;--f:#190a14;--t:#f8ecf2;--a:#b294e8;--r:#8a4a63}
+*{box-sizing:border-box;margin:0}
+body{font:16px system-ui,sans-serif;color:var(--t);background:radial-gradient(circle at 50% 0,var(--c),var(--f) 75%) fixed;min-height:100vh;padding:20px 18px 100px;max-width:520px;margin:auto}
+h1{font:2.5rem serif;color:var(--a);text-align:center;margin:8px 0 20px}
+h2{font:1.6rem serif;margin-bottom:14px}
+p.s{text-align:center;opacity:.7}
+button,input,textarea,select{font:inherit;color:var(--t);background:#ffffff0d;border:1px solid var(--r);border-radius:14px;padding:12px;width:100%;margin-bottom:10px}
+button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--a)}
+textarea{min-height:110px}option{background:var(--f)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g button{border-radius:90px 90px 24px 24px;padding:28px 8px 18px;font-size:1rem}.g span{display:block;font-size:2rem;margin-bottom:8px}
+.g button:first-child{grid-column:span 2}
+.e{border:1px solid var(--r);border-radius:16px;padding:14px;margin-bottom:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.e small{display:block;opacity:.65;margin-bottom:6px}.e img,.e audio{width:100%;margin-top:8px;border-radius:10px}
+.e button{width:auto;padding:6px 12px;margin:8px 0 0}
+nav{position:fixed;bottom:10px;left:10px;right:10px;max-width:500px;margin:auto;display:flex;background:var(--f);border:1px solid var(--r);border-radius:22px;padding:6px}
+nav button{border:0;margin:0;padding:8px 0;font-size:.8rem;background:none}
+.th{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.th button{font-size:.85rem;padding:14px 4px}
+.jour{text-align:center;font-size:.8rem;opacity:.75;margin:12px}
+.b{width:fit-content;max-width:85%;margin:0 0 8px auto;padding:9px 12px;border-radius:16px 16px 3px 16px;background:var(--c);border:1px solid var(--r);white-space:pre-wrap;overflow-wrap:anywhere}
+.b img,.b audio{display:block;max-width:100%;border-radius:10px;margin-bottom:4px}.b audio{width:240px}
+.b small{display:block;text-align:right;opacity:.65;font-size:.72rem}.b small button{width:auto;border:0;background:none;padding:0 0 0 8px;margin:0}
+.barre{position:fixed;bottom:84px;left:8px;right:8px;max-width:504px;margin:auto;display:flex;gap:6px;align-items:flex-end;background:var(--f);border:1px solid var(--r);border-radius:24px;padding:6px}
+.barre>*{margin:0!important;flex:none;width:44px;height:44px;padding:0!important;border-radius:22px!important;text-align:center;line-height:42px;border:1px solid var(--r)}
+.barre textarea{flex:1;width:auto;min-width:0;min-height:44px;padding:0 12px!important;text-align:left;resize:none}
+</style></head><body>
+<main id="m"></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+let au=null,fs=null,etat='',file=Promise.resolve();
+if(window.firebase){firebase.initializeApp({apiKey:"AIzaSyDw1LB-oEYEMLNP8ajGWTNeUomAdpZUOtk",authDomain:"veloria-prive-8b545.firebaseapp.com",projectId:"veloria-prive-8b545",storageBucket:"veloria-prive-8b545.firebasestorage.app",messagingSenderId:"427481571789",appId:"1:427481571789:web:5ddd21339befa9c1d0a484"});au=firebase.auth();fs=firebase.firestore()}
+const P={journal:['📔','Mon journal'],reperes:['🌷','Mes repères'],souvenirs:['💞','Mes souvenirs'],agenda:['🗓️','Calendrier'],lettres:['💌','Mes lettres'],ecole:['🎓','École'],jeux:['🎮','Jeux'],sons:['🎵','Ma musique'],aide:['❓','Aide'],reglages:['⚙️','Réglages']};
+const T={ecole:['Élève','Événement passé'],jeux:['Photo du jour','Exploit','Tournoi','Score']};
+const TH=[['Prune','#4a1a2e','#190a14'],['Nuit','#16294f','#070b17'],['Océan','#0b4a5c','#04151c'],['Forêt','#1d4a30','#08160e'],['Lavande','#46306b','#140d22'],['Rose','#7a2650','#2a0c1c'],['Coucher de soleil','#8a3a1f','#2b0f22'],['Chocolat','#4e321f','#170e09'],['Cerise','#6e1023','#1d0409'],['Ardoise','#37424f','#10141a'],['Or','#5c4710','#181203'],['Noir','#202020','#000000'],
+['🎄 Noël','#14532d','#3d0a0f'],['🎆 Nouvel An','#3b2a6b','#07041a'],['💘 Saint-Valentin','#8c1241','#2b0313'],['🎂 Anniversaire','#7b2d8b','#1f0a2e'],['🐣 Pâques','#2f6b57','#3a2a4d'],['🌙 Ramadan et Aïd','#0f4c4a','#0a1030'],['💐 Fête des mères','#8a3560','#22301f'],['✊ 8 Mars','#5b2a86','#19072b'],['🎃 Halloween','#8a4300','#120818']];
+function fete(){const d=new Date(),j=d.getDate(),n=d.getMonth()+1;return n==12&&j>=23&&j<=26?12:(n==12&&j==31)||(n==1&&j<=2)?13:n==2&&j==14?14:n==3&&j==8?19:n==10&&j==31?20:-1}
+function theme(){let i=D&&D.theme!=null?+D.theme:-1;if(i<0)i=Math.max(0,fete());const t=TH[i],h=document.documentElement.style;h.setProperty('--c',t[1]);h.setProperty('--f',t[2]);
+ document.body.style.background=D&&D.fond?`linear-gradient(#0008,#000b),url(${D.fond}) center/cover fixed`:''}
+const son=new Audio();let piste=-1,liste=[];
+async function musiques(v){const d=await db;return new Promise((ok,ko)=>{const t=d.transaction('k',v?'readwrite':'readonly'),o=t.objectStore('k'),q=v?o.put(v,'musique'):o.get('musique');t.oncomplete=()=>ok(v||q.result||[]);t.onerror=t.onabort=ko})}
+function joue(i){if(!liste.length)return;piste=(i+liste.length)%liste.length;URL.revokeObjectURL(son.src);son.src=URL.createObjectURL(liste[piste]);son.play()}
+son.onended=()=>joue(piste+1);
+async function playlist(){liste=await musiques();const e=$('#pl');if(e)e.innerHTML=liste.map((f,i)=>`<div class="e"><button data-joue="${i}">▶️ ${esc(f.name)}</button> <button data-ote="${i}">Retirer</button></div>`).join('')||'<p class="s">Importe tes chansons.</p>'}
+const NOMS=['VELORIA','Mon Jardin','Cocon','Écrin','Mon Refuge','Douceur','Mes Étoiles'];
+const ICONES=[['💞','#4a1a2e'],['🌷','#7a2650'],['🌙','#16294f'],['⭐','#46306b'],['🦋','#0b4a5c'],['🌸','#8c4a6b'],['📔','#4e321f'],['🍀','#1d4a30'],['👑','#5c4710'],['❤️','#202020']];
+const lis=k=>{try{return localStorage.getItem(k)}catch(e){return null}},met=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const appNom=()=>lis('nom')||'VELORIA';
+function identite(){
+ const [e,c]=ICONES[+lis('icone')||0]||ICONES[0],nom=appNom(),base=location.origin+location.pathname;
+ const png=n=>{const v=document.createElement('canvas');v.width=v.height=n;const g=v.getContext('2d');g.fillStyle=c;g.fillRect(0,0,n,n);g.font=n*.55+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,n/2,n*.54);return v.toDataURL()};
+ document.title=nom;
+ let l=document.querySelector('link[rel=manifest]');
+ l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:nom,short_name:nom,id:base,start_url:base,scope:base,display:'standalone',background_color:c,theme_color:c,icons:[192,512].map(n=>({src:png(n),sizes:n+'x'+n,type:'image/png'}))}));
+ for(const rel of ['icon','apple-touch-icon']){let i=document.querySelector(`link[rel="${rel}"]`);if(!i){i=document.createElement('link');i.rel=rel;document.head.append(i)}i.href=png(192)}}
+identite();
+let D,K,S,page='accueil',rec,voice='',ac,src;
+const $=s=>document.querySelector(s),m=$('#m');
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const db=new Promise((ok,ko)=>{const r=indexedDB.open('veloria-prive',2);r.onupgradeneeded=()=>{const n=r.result.objectStoreNames;if(!n.contains('k'))r.result.createObjectStore('k');if(!n.contains('e'))r.result.createObjectStore('e',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=ko});
+let done=new Set();
+async function tx(mode,f){const d=await db;return new Promise((ok,ko)=>{const t=d.transaction(['k','e'],mode),out=f(t.objectStore('k'),t.objectStore('e'));t.oncomplete=()=>ok(out);t.onerror=t.onabort=ko})}
+async function io(v){
+ if(v)return tx('readwrite',(k,e)=>{e.clear();(v.e||[]).forEach(x=>e.put(x));k.put({s:v.s,iv:v.iv,c:v.c},'coffre')});
+ const q=await tx('readonly',(k,e)=>[k.get('coffre'),e.getAll()]);return q[0].result&&{...q[0].result,e:q[1].result}}
+async function enc(o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},K,new TextEncoder().encode(JSON.stringify(o)));return{iv:b64(iv),c:b64(c)}}
+async function dec(x,k){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(x.iv)},k,bin(x.c))))}
+async function key(code,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+let queue=Promise.resolve();
+function save(){queue=queue.catch(()=>{}).then(async()=>{
+ const add=[];for(const x of D.items)if(!done.has(x.id))add.push({id:x.id,...await enc(x)});
+ const ids=new Set(D.items.map(x=>x.id)),del=[...done].filter(i=>!ids.has(i)),meta={s:b64(S),...await enc({nom:D.nom,sv:D.sv,gone:D.gone,theme:D.theme,fond:D.fond})};
+ await tx('readwrite',(k,e)=>{add.forEach(x=>e.put(x));del.forEach(i=>e.delete(i));k.put(meta,'coffre')});done=ids});return queue}
+async function open_(box,code){const salt=bin(box.s),k=await key(code,salt),m_=await dec(box,k),items=[];
+ for(const x of box.e)items.push(await dec(x,k));
+ S=salt;K=k;done=new Set(items.map(x=>x.id));D={gone:[],...m_,items:items.concat(m_.items||[])};D.items.sort((a,b)=>a.id-b.id);
+ if(m_.items)await save()}
+
+const col=()=>fs.collection('users').doc(au.currentUser.uid).collection('d');
+const cloud=async()=>(await col().doc('meta').get({source:'server'})).data();
+function statut(t){etat=t;const e=document.querySelector('#st');if(e)e.textContent=t}
+function sync(){file=file.then(async()=>{
+ if(!D)return;if(!au||!au.currentUser)return statut('⚠️ Sauvegarde automatique non connectée');
+ statut('⏳ Sauvegarde en cours…');
+ const data=D,k=K,c=col(),ref=c.doc('meta'),F=firebase.firestore.FieldValue;
+ let r=await cloud();
+ if(r&&r.s!=b64(S))return statut('⚠️ Ce compte appartient à un autre espace');
+ if(!r){r={s:b64(S),...await enc({nom:D.nom}),ids:{},gone:[]};await ref.set(r)}else await ref.set(await enc({nom:D.nom}),{merge:true});
+ const gone=new Set([...(r.gone||[]),...D.gone]),ids=r.ids||{};
+ if(D.gone.length)await ref.set({gone:F.arrayUnion(...D.gone)},{merge:true});
+ for(const id in ids)if(gone.has(+id)){for(let i=0;i<ids[id];i++)await c.doc(id+'_'+i).delete();await ref.set({ids:{[id]:F.delete()}},{merge:true})}
+ D.items=D.items.filter(x=>!gone.has(x.id));
+ for(const id in ids){if(gone.has(+id)||D.items.some(x=>x.id==id))continue;
+  let t='',iv;for(let i=0;i<ids[id];i++){const q=(await c.doc(id+'_'+i).get({source:'server'})).data();t+=q.c;iv=q.iv}
+  const x=await dec({iv,c:t},k);if(D!==data)return;if(!D.gone.includes(x.id))D.items.push(x)}
+ for(const x of [...D.items]){if(ids[x.id]||D.gone.includes(x.id))continue;
+  const e=await enc(x),n=Math.ceil(e.c.length/700000);
+  for(let i=0;i<n;i++)await c.doc(x.id+'_'+i).set({iv:e.iv,c:e.c.slice(i*700000,(i+1)*700000)});
+  await ref.set({ids:{[x.id]:n}},{merge:true})}
+ if(D!==data)return;D.items.sort((a,b)=>a.id-b.id);await save();statut('☁️ Tout est sauvegardé');if(page=='accueil')render()
+}).catch(()=>statut('⚠️ Pas encore sauvegardé. Vérifie Internet.'))}
+addEventListener('online',()=>sync());
+if(au)au.onAuthStateChanged(u=>{if(u&&D)sync()});
+async function compte(neuf){
+ if(!au)throw Error('Il faut Internet. Recharge la page.');
+ const e=$('#em').value.trim(),p=$('#pw').value;
+ if(!neuf)return au.signInWithEmailAndPassword(e,p);
+ try{await au.createUserWithEmailAndPassword(e,p)}catch(x){if(x.code!='auth/email-already-in-use')throw x;await au.signInWithEmailAndPassword(e,p)}}
+const champs='<input id="em" type="email" placeholder="Ton e-mail"><input id="pw" type="password" placeholder="Mot de passe du compte (6 minimum)">';
+
+async function lock(){
+ D=K=null;theme();son.pause();const box=await io();
+ m.innerHTML=`<h1>${esc(appNom())}</h1><p class="s">${box?'Entre ton code secret.':'Crée un code secret (6 caractères minimum). S’il est oublié, rien ne pourra être récupéré.'}</p><br>
+ ${box?'':'<input id="n" placeholder="Ton prénom">'+champs}<input id="c" type="password" placeholder="Code secret"><button id="go">${box?'Ouvrir':'Créer mon espace'}</button>${box?'':'<button id="old">J’ai déjà un compte</button><button id="mdp">Mot de passe oublié</button><p class="s">Restaurer une sauvegarde</p><input id="imp" type="file">'}`;
+ $('#go').onclick=async()=>{const code=$('#c').value;
+  if(box){try{await open_(box,code)}catch(e){return alert('Code incorrect.')}go('accueil');return sync()}
+  if(code.length<6)return alert('Le code secret doit avoir 6 caractères minimum.');
+  try{await compte(true);if(await cloud())return alert('Ce compte existe déjà. Touche « J’ai déjà un compte ».');
+   const nom=$('#n').value||'toi';S=crypto.getRandomValues(new Uint8Array(16));K=await key(code,S);D={nom,items:[],gone:[]};done=new Set();await io({s:b64(S),...await enc({nom})});await save();
+   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();go('accueil');sync()}catch(e){alert('Impossible : '+e.message)}};
+ if($('#old'))$('#old').onclick=async()=>{const code=$('#c').value;
+  try{await compte(false);const r=await cloud();if(!r)return alert('Aucun souvenir dans ce compte.');
+   const salt=bin(r.s),k=await key(code,salt);let o;try{o=await dec(r,k)}catch(e){return alert('Code secret incorrect.')}
+   S=salt;K=k;D={nom:o.nom,items:[],gone:r.gone||[]};done=new Set();await io({s:r.s,iv:r.iv,c:r.c});await save();go('accueil');sync()}catch(e){alert('Connexion impossible : '+e.message)}};
+ if($('#mdp'))$('#mdp').onclick=async()=>{try{await au.sendPasswordResetEmail($('#em').value.trim());alert('Regarde tes e-mails.')}catch(e){alert('Écris d’abord ton e-mail, avec Internet.')}};
+ if($('#imp'))$('#imp').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!x.s||!x.iv||!x.c)throw 0;await io(x);lock()}catch(_){alert('Ce fichier n’est pas une sauvegarde VELORIA.')}};
+}
+
+function go(p){
+ if(rec&&rec.state=='recording')rec.stop();
+ page=p;voice='';render();scrollTo(0,0)}
+function render(){
+ theme();let h='';
+ if(page=='accueil')h=`<p class="s">${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Bonjour ${esc(D.nom)}</h1><p class="s" id="st">${etat}</p>${D.items.length&&!(au&&au.currentUser)&&!(Date.now()-D.sv<6048e5)?'<button id="exp">☁️ Sauvegarder mes souvenirs (choisis Drive)</button>':''}<div class="g">${Object.entries(P).map(([k,v])=>`<button data-p="${k}"><span>${v[0]}</span>${v[1]}</button>`).join('')}</div>`;
+ else{
+  h=`<h2>${P[page][1]}</h2>`;
+  if(page=='sons')h+='<p class="s">Ajoute des chansons de ton téléphone</p><input id="mu" type="file" accept="audio/*" multiple><button data-cmd="pause">⏯️ Lecture / pause</button><button data-cmd="suite">⏭️ Suivante</button><div id="pl"></div>';
+  else if(page=='journal'){let j='';h+=D.items.filter(x=>x.p=='journal').map(x=>{const q=new Date(x.id),d=q.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),sep=d!=j?`<div class="jour">${d}</div>`:'';j=d;
+    return sep+`<div class="b">${x.img?`<img src="${esc(x.img)}">`:''}${x.v?`<audio controls src="${esc(x.v)}"></audio>`:''}${x.t?`<b>${esc(x.t)}</b>\n`:''}${esc(x.x)}<small>${q.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}<button data-del="${x.id}">🗑️</button></small></div>`}).join('')||'<p class="s">Écris ton premier message ci-dessous.</p>';
+   h+='<input id="ti" type="hidden"><div class="barre"><label>📷<input id="ph" type="file" accept="image/*" hidden></label><textarea id="tx" rows="1" placeholder="Message"></textarea><button id="mic">🎙️</button><button id="add">➤</button></div><div style="height:80px"></div>'}
+  else if(page=='aide')h+=[
+['🔐 Les règles importantes','Note bien ton mot de passe et ton code secret. Le mot de passe peut être réinitialisé par e-mail, mais un code secret oublié ne se récupère pas.\nNe les partage avec personne.'],
+['☁️ Sauvegarde','Avec Internet, attends « Tout est sauvegardé » sur l’accueil. La musique et la photo de fond restent seulement sur ce téléphone.'],
+['📱 Nouveau téléphone','Ouvre le même lien, touche « J’ai déjà un compte », puis entre ton e-mail, ton mot de passe et ton code secret.'],
+['📔 Journal','Écris en bas, ajoute une photo 📷 ou ta voix 🎙️ (touche encore pour arrêter), puis envoie ➤.'],
+['🗓️ Calendrier','Choisis une date. Pour un anniversaire, choisis « Chaque année ». L’appli n’envoie pas de rappel.'],
+['🎓 École et 🎮 Jeux','Choisis le type, ajoute une photo et raconte comment ça s’est passé.'],
+['🎵 Musique','Importe des chansons de ton téléphone et touche ▶️.'],
+['⚙️ Réglages','Change le nom, l’icône, l’arrière-plan et ton prénom. Tu peux aussi verrouiller l’appli ou faire une copie de secours.']
+ ].map(a=>`<div class="e"><b>${a[0]}</b>\n${a[1]}</div>`).join('');
+  else if(page=='reglages')h+=`<input id="nom" value="${esc(D.nom)}"><button id="okn">Changer le prénom</button><h2>Nom et icône</h2><input id="an2" maxlength="20" value="${esc(appNom())}" placeholder="Nom de l’application"><div class="th">${NOMS.map(n=>`<button data-nom="${n}">${n}</button>`).join('')}</div><div class="th">${ICONES.map((x,i)=>`<button data-ic="${i}" style="background:${x[1]};font-size:2rem">${x[0]}</button>`).join('')}</div><button data-cmd="nommer">Valider le nom</button><h2>Arrière-plan</h2><div class="th"><button data-th="-1">✨ Auto (fêtes)</button>${TH.map((t,i)=>`<button data-th="${i}" style="background:linear-gradient(${t[1]},${t[2]})">${t[0]}</button>`).join('')}</div><p class="s">Ou une photo de ta galerie :</p><input id="bg" type="file" accept="image/*"><button data-cmd="sansfond">Retirer la photo</button><button id="exp">☁️ Sauvegarder mes souvenirs</button>${au&&au.currentUser?'<button id="syn">Sauvegarder maintenant</button>':champs+'<button id="lier">Activer la sauvegarde automatique</button>'}<button id="out">Verrouiller</button>`;
+  else{
+   h+=(T[page]?`<select id="ty">${T[page].map(o=>`<option>${o}</option>`).join('')}</select>`:'')+`<input id="ti" placeholder="${page=='ecole'?'Nom de l’élève ou de l’évènement':'Titre'}">${page=='agenda'||page=='souvenirs'||T[page]?'<input id="da" type="date">':''}${page=='jeux'?'<input id="sc" placeholder="Score ou classement (facultatif)">':''}${page=='agenda'?'<select id="an"><option value="">Une seule fois</option><option value="1">Chaque année (anniversaire)</option></select>':''}<textarea id="tx" placeholder="${page=='jeux'||page=='ecole'?'Comment ça s’est passé ?':'Écris ici'}"></textarea>`;
+   if(page=='journal'||page=='souvenirs'||T[page])h+='<input id="ph" type="file" accept="image/*"><button id="mic">🎙️ Enregistrer ma voix</button>';
+   h+='<button id="add">Enregistrer</button>';
+   const L=D.items.filter(x=>x.p==page);
+   if(page=='agenda')L.sort((a,b)=>a.d.localeCompare(b.d));else L.reverse();
+   h+=L.map(x=>`<div class="e"><small>${x.d?new Date(x.d+'T12:00').toLocaleDateString('fr-FR'):''}</small><b>${x.ty?esc(x.ty)+' : ':''}${esc(x.t)}</b>${x.sc?'\n🏆 '+esc(x.sc):''}${x.an?'\n🎂 Chaque année':''}\n${esc(x.x)}${x.img?`<img src="${esc(x.img)}">`:''}${x.v?`<audio controls src="${esc(x.v)}"></audio>`:''}<br><button data-del="${x.id}">Supprimer</button></div>`).join('')||'<p class="s">Rien ici pour l’instant. Ajoute ta première entrée.</p>';
+  }
+ }
+ setTimeout(()=>{if(page=='sons')playlist();if(page=='journal')scrollTo(0,document.body.scrollHeight)});
+ m.innerHTML=h+`<nav>${[['accueil','🏠','Accueil'],['journal','📔','Journal'],['ecole','🎓','École'],['jeux','🎮','Jeux'],['agenda','🗓️','Agenda'],['reglages','⚙️','Réglages']].map(n=>`<button data-p="${n[0]}">${n[1]}<br>${n[2]}</button>`).join('')}</nav>`;
+}
+const url=f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f)});
+async function photo(f){const i=await createImageBitmap(f),k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
+m.onchange=async e=>{const t=e.target;if(!D||!t.files||!t.files[0])return;
+ try{if(t.id=='mu'){await musiques([...await musiques(),...t.files]);playlist()}
+  else if(t.id=='bg'){D.fond=await photo(t.files[0]);await save();theme()}
+  else if(t.id=='ph')t.parentNode.firstChild.textContent='✅'}catch(_){alert('Impossible d’ajouter ce fichier.')}};
+m.onclick=async e=>{
+ const t=e.target.closest('button');if(!t||!D)return;const d=t.dataset;
+ if(d.p)go(d.p);
+ else if(d.nom){$('#an2').value=d.nom;met('nom',d.nom);identite()}
+ else if(d.ic){met('icone',d.ic);identite();alert('Icône choisie.')}
+ else if(d.cmd=='nommer'){met('nom',$('#an2').value.trim()||'VELORIA');identite();alert('Nom enregistré.')}
+ else if(d.th){D.theme=+d.th;D.fond='';await save();theme()}
+ else if(d.joue)joue(+d.joue);
+ else if(d.ote){const l=await musiques();l.splice(+d.ote,1);son.pause();piste=-1;await musiques(l);playlist()}
+ else if(d.cmd=='pause'){if(piste<0)joue(0);else son.paused?son.play():son.pause()}
+ else if(d.cmd=='suite')joue(piste+1);
+ else if(d.cmd=='sansfond'){D.fond='';await save();theme()}
+ else if(d.del){if(confirm('Supprimer définitivement ?')){D.gone.push(+d.del);D.items=D.items.filter(x=>x.id!=d.del);await save();render();sync()}}
+ else if(t.id=='okn'){D.nom=$('#nom').value;await save();go('accueil');sync()}
+ else if(t.id=='out'){lock()}
+ else if(t.id=='syn')sync();
+ else if(t.id=='lier'){try{await compte(true);sync();go('accueil')}catch(e){alert('Impossible : '+e.message)}}
+ else if(t.id=='exp'){
+  const f=new File([JSON.stringify(await io())],'veloria-sauvegarde-'+new Date().toLocaleDateString('sv')+'.txt',{type:'text/plain'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});
+   else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
+   D.sv=Date.now();await save();render()}catch(err){if(err.name!='AbortError')alert('Sauvegarde impossible. Réessaie.')}}
+ else if(t.id=='mic'){
+  if(rec&&rec.state=='recording')return rec.stop();
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[],from=page;rec=new MediaRecorder(s);
+   rec.ondataavailable=ev=>parts.push(ev.data);
+   rec.onstop=async()=>{s.getTracks().forEach(x=>x.stop());if(page!=from)return;voice=await url(new Blob(parts,{type:rec.mimeType}));t.textContent='✅'};
+   rec.start();t.textContent='⏹️'}catch(_){alert('Autorise le micro dans le navigateur.')}}
+ else if(t.id=='add'){
+  if(rec&&rec.state=='recording')return alert('Arrête d’abord l’enregistrement.');
+  const f=$('#ph')&&$('#ph').files[0],x={id:Date.now(),p:page,t:$('#ti').value,x:$('#tx').value,d:$('#da')?$('#da').value:'',v:voice,ty:$('#ty')?$('#ty').value:'',sc:$('#sc')?$('#sc').value:'',an:$('#an')?$('#an').value:''};
+  if(page!='agenda'&&!x.d)x.d=new Date().toLocaleDateString('sv');
+  if(page=='agenda'&&!x.d)return alert('Choisis une date.');
+  try{if(f)x.img=await photo(f);if(!x.t&&!x.x&&!x.img&&!x.v&&!x.sc)return alert('Ajoute du texte, une photo ou ta voix.');
+   D.items.push(x);await save();go(page);sync()}catch(_){D.items=D.items.filter(y=>y!==x);alert('Enregistrement impossible. Essaie une photo plus petite ou libère de la place.')}}
+};
+lock();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
